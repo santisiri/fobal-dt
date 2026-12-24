@@ -1,0 +1,23 @@
+{
+  "name": "fobal-dt",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.2.0",
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@mediapipe/tasks-vision": "0.10.35",
+    "delaunator": "5.0.1",
+    "onnxruntime-web": "1.31.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "vite": "^7.3.1"
+  }
+}

@@ -1,0 +1,84 @@
+#avance {
+  width: min(440px, 92vw);
+  text-align: center;
+  background: linear-gradient(145deg, #132940, #071321 72%);
+  border: 1px solid #93b5dc42;
+  border-top: 4px solid var(--gold);
+  border-radius: 10px;
+  padding: clamp(22px, 5vh, 42px) clamp(22px, 5vw, 46px);
+  color: white;
+  box-shadow: 0 20px 90px #0009;
+  max-height: 90dvh;
+}
+#avance::backdrop {
+  background: #020914ae;
+  backdrop-filter: blur(10px);
+}
+#avance .eyebrow {
+  justify-content: center;
+  margin: 18px 0 14px;
+}
+#avance h2 {
+  font: italic 900 clamp(44px, 8vw, 64px) / 0.94 var(--display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+#avance p,
+#loader p {
+  color: #dce6f2;
+  font:
+    500 18px/1.45 Barlow,
+    sans-serif;
+  text-wrap: pretty;
+  margin: 18px auto 26px;
+}
+#avance button,
+#pause-screen form button {
+  width: 100%;
+  justify-content: center;
+}
+#loader p {
+  max-width: 28em;
+  text-align: center;
+  padding: 0 1rem;
+}
+#loader button {
+  flex-shrink: 0;
+}
+#game:not(.compare) #beto-study [data-beto] {
+  display: none;
+}
+#ai-label {
+  font-size: 13px;
+  white-space: nowrap;
+  color: #f0f4fa;
+  text-shadow: 0 1px 5px black;
+}
+#game:not(.compare) #beto-study {
+  width: fit-content;
+  grid-template-columns: auto auto;
+}
+@media (max-width: 850px) {
+  #game:not(.compare) #beto-study #beto-demo svg {
+    display: inline-block;
+  }
+  #game:not(.compare) #beto-study button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 620px) {
+  #ai-label {
+    font-size: 11px;
+    text-align: center;
+    max-width: 6em;
+    white-space: normal;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 360px) {
+  #ai-label {
+    font-size: 10px;
+  }
+  #game .tools { gap: 4px }
+}

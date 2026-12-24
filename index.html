@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05090e" />
+    <meta
+      name="description"
+      content="Sos Caruso en el vestuario de Atlético Sur. Activá la cámara o usá los controles del espejo antes de la final por el ascenso."
+    />
+    <link rel="icon" href="/marca.svg" type="image/svg+xml" />
+    <link rel="preload" href="/art/espejo-barrio.webp" as="image" crossorigin />
+    <link rel="preload" href="/art/tecnico.webp" as="image" crossorigin />
+    <title>Fóbal DT · La previa</title>
+  </head>
+  <body>
+    <main id="game" data-scene="mirror">
+      <canvas id="scene" aria-label="Tu reflejo en el espejo del vestuario"></canvas>
+      <div class="shade"></div>
+      <header>
+        <div class="brand" aria-label="Fóbal DT">FÓBAL<span>DT</span></div>
+        <div class="tools" role="group" aria-label="Controles del juego">
+          <span id="ai-label">Recreación con IA</span>
+          <button id="sound" class="round"></button>
+          <button id="full" class="round"></button>
+          <button id="pause" class="round"></button>
+        </div>
+      </header>
+      <aside id="stamp"></aside>
+      <button id="archive" aria-haspopup="dialog" aria-label="Atlético Sur · Historia del club">
+        <img src="/escudo-sur.svg" alt="" width="44" height="50" />
+        <span>Atlético Sur<small>Historia del club</small></span>
+      </button>
+      <dialog id="club" aria-labelledby="club-title">
+        <article>
+          <button id="close-club" type="button" class="round" aria-label="Volver al espejo" autofocus>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m6 6 12 12m0-12L6 18" />
+            </svg>
+          </button>
+          <figure>
+            <img
+              src="/art/fundadores-1932.webp"
+              alt="Elvira y los once ferroviarios con las primeras camisetas del Sur, frente al almacén"
+            />
+            <figcaption>Las Calderas, 1932 · Elvira y los primeros once</figcaption>
+          </figure>
+          <section>
+            <div class="eyebrow">Club Atlético Sur · 1932</div>
+            <h2 id="club-title">Los del <br />Turno Noche</h2>
+            <p>
+              En Las Calderas, al sur del conurbano, los ferroviarios jugaban en el playón del taller. Por
+              más que apuraran la cena, nunca juntaban once hasta que salía el último turno.
+            </p>
+            <p>
+              Para las camisetas consiguieron unos metros del
+              <strong>azul noche de los mamelucos</strong>. El primer día, con dos lamparitas para toda la
+              cancha, se pasaron media hora dándole la pelota al rival.
+            </p>
+            <p>
+              Elvira, la almacenera, bajó el viejo <strong>toldo amarillo</strong> de la esquina. Esa
+              misma noche cortó la lona en tiras y les cosió los cuellos y los puños.
+            </p>
+            <p>
+              Hoy la popular de El Galpón lleva su nombre. Antes de pisar el pasto, cada capitán del Sur
+              se toca el puño izquierdo.
+            </p>
+            <p id="funes-story">
+              <strong>Caruso</strong> jugaba de cinco. Su viejo, Tito, lo saludaba con dos golpecitos en
+              el vidrio de la garita cuando entraba al turno noche. Le hizo una medalla con el 32 del
+              club. Ahora, de técnico, Caruso le devuelve el saludo antes de cada partido.
+            </p>
+            <footer>
+              Esta noche, contra Unión del Oeste, el Sur puede subir por primera vez a la B Nacional.
+            </footer>
+          </section>
+        </article>
+      </dialog>
+      <section id="hud" aria-live="polite"></section>
+      <div id="loader">
+        <div class="spinner"></div>
+        <span>Entrando al vestuario</span>
+      </div>
+
+      <dialog id="pause-screen" aria-labelledby="pause-heading">
+        <div class="eyebrow">Fóbal DT · La previa</div>
+        <h2 id="pause-heading">Pausa</h2>
+        <form method="dialog"><button class="action gold" autofocus>Reanudar</button></form>
+        <p class="privacy">
+          Caruso y sus actuaciones son recreaciones con IA. Si activás la cámara, tu imagen se procesa en
+          tu navegador. No se graba ni se envía.
+        </p>
+      </dialog>
+      <dialog id="avance" aria-labelledby="avance-titulo" aria-describedby="avance-texto">
+        <img src="/escudo-sur.svg" alt="" width="55" height="63" />
+        <div class="eyebrow">Fóbal DT · La previa</div>
+        <h2 id="avance-titulo">Esto recién empieza</h2>
+        <p id="avance-texto">
+          El juego está en desarrollo. Por ahora, la previa termina frente al espejo. ¡Pronto vamos a
+          compartir más novedades!
+        </p>
+        <form method="dialog"><button class="action gold" autofocus>Volver al espejo</button></form>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
