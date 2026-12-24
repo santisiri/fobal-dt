@@ -1,0 +1,23 @@
+{
+  "source": "f53d43559111c0465131b75e15409acae025d012ccc9b597621ddac6c4e4b16e",
+  "frames": [
+    {
+      "frame": 0,
+      "rgb": "1e3d75cc5ea7f72b7d66e5ba1099bbb9efd2ee77a89f20a0ca4756499d4b98f1"
+    },
+    {
+      "frame": 278,
+      "rgb": "560e2f3a00251f0e5706c7f8ad0e77645160b3ec809b319676e29a468cf4f5b9"
+    },
+    {
+      "frame": 114,
+      "rgb": "5573ab90f34fd13350ea2602a3b7826c742f863769b87930ea479633374f47d5"
+    }
+  ],
+  "width": 896,
+  "height": 960,
+  "throat": 640,
+  "count": 17821,
+  "texture": "50393b574b234e1c6c1a2591a3ce6b387a51a66712556633353968f152ea5956",
+  "anchors": "926efcec7ecbbbdacdd7d25d9fc6c22e7bc6f8923296dfd9fcf1dcb1d307775a"
+}

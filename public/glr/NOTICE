@@ -1,0 +1,33 @@
+GNM Adaptive for Lens Studio
+Copyright 2026 Ibrahim Boona
+The original code and documentation are distributed under Apache License 2.0.
+
+Google GNM, GNM v4 and GLR v4
+Copyright Google LLC. Licensed under Apache License 2.0.
+https://github.com/google/GNM
+https://huggingface.co/google/gnm-v4
+https://huggingface.co/google/glr-v4
+
+Conversion/weights contains the unmodified GNM Head and OpenXR Head
+model files, GLR Head Small LiteRT model and its landmark metadata.
+Conversion/inputs.json lists the exact upstream revisions and SHA-256 hashes.
+
+This independent adaptation includes modified assets. GNM.glb uses a converted
+OpenXR head, selected identity modes, custom mouth targets, visibility values,
+neck controls and grid coordinates. GLR.onnx is derived from the GLR Head Small
+LiteRT model with tensor and graph changes for SnapML. GNMLive.js includes a
+derived landmark table and custom runtime fitting and decoding logic. The
+preview image depicts the generic GNM mesh rendered with two materials.
+Upstream license text and third-party notices are preserved in LICENSE.
+
+Scene serialization, material scaffolding and asset metadata were created
+using Lens Studio. Lens Studio and its built-in tracking runtime are provided
+separately by Snap under their own terms. Trademarks belong to their owners.
+No affiliation or endorsement is implied.
+
+Beto Funes web integration
+The GLR.onnx file here is unchanged from GNM Adaptive 0.1.1 by Ibrahim Boona.
+https://github.com/boona13/GNM-Lens-Studio/releases/tag/v0.1.1
+The web solver selects 73 neutral landmark positions from GNMLive.js, adapts
+the GLR decoding and implements a separate weighted pose and expression fit.
+The Snap runtime and GNM.glb are not used by the web camera mode.
