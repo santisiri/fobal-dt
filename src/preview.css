@@ -46,29 +46,17 @@
 #loader button {
   flex-shrink: 0;
 }
-#game:not(.compare) #beto-study [data-beto] {
-  display: none;
-}
 #ai-label {
   font-size: 13px;
   white-space: nowrap;
   color: #f0f4fa;
   text-shadow: 0 1px 5px black;
 }
-#game:not(.compare) #beto-study {
-  width: fit-content;
-  grid-template-columns: auto auto;
-}
-@media (max-width: 850px) {
-  #game:not(.compare) #beto-study #beto-demo svg {
-    display: inline-block;
-  }
-  #game:not(.compare) #beto-study button {
-    padding-inline: 12px;
-  }
-}
 @media (max-width: 620px) {
   #ai-label {
+    background: #06101ecc;
+    padding: 5px 3px;
+    border-radius: 9px;
     font-size: 11px;
     text-align: center;
     max-width: 6em;
@@ -80,5 +68,7 @@
   #ai-label {
     font-size: 10px;
   }
-  #game .tools { gap: 4px }
+  #game .tools {
+    gap: 4px;
+  }
 }

@@ -6,13 +6,12 @@ import '@fontsource/barlow-condensed/latin-700.css'
 import '@fontsource/barlow-condensed/latin-900-italic.css'
 import './style.css'
 import './barrio.css'
-import './beto-study.css'
-import { createBetoStudy, emotions, loadBetoEmotions } from './beto-study.js'
+import './mirror-tools.css'
+import { addMirrorTools } from './mirror-tools.js'
 import { createStage } from './stage.js'
 import { additionalPose, followPose } from './tracking.js'
 import { createProfileCheck, portraitCameraPose } from './beto-mirror-check.js'
 import { createSceneTracker } from './beto-scene-tracker.js'
-import { silentMirror, silentDuration } from './coach-intent.js'
 import { pointerPose } from './coach-pointer.js'
 import { createAudio } from './audio.js'
 import { icon, tool } from './icons.js'
@@ -25,12 +24,10 @@ import './preview.css'
 const options = new URLSearchParams(location.search)
 const mouthCheck = options.get('boca') === '1'
 const check = mouthCheck ? createProfileCheck({ mouthOnly: true }) : null
-const scene = 'mirror'
 let ready = false,
   sound = true,
   frozen = false,
   stage,
-  betoStudy,
   mirrorCloseUp = true,
   medalPoint = null,
   time = 0,
@@ -76,8 +73,7 @@ const chest = createChestGesture((beat) => audio.cue('medal', beat), {
     }
   },
 })
-// The face lens stays on the same portrait as the sliders. The wide
-// mirror resumes the shoulder, hand and medal trackers on the same stream.
+// The wide mirror also tracks shoulders, hands and the medal on the same stream.
 const faceLens = () => mirrorCloseUp
 const wantsHands = () => !faceLens() && stage?.hasHand && !frozen
 const wantsBody = () => !faceLens() && stage?.volume && !frozen
@@ -119,7 +115,7 @@ const tracker = createSceneTracker({
   onHands(result, face, aspect, time) {
     const received = performance.now() / 1000
     hands.sample(result, face, aspect, received)
-    if (tracked === 'active' && !betoStudy?.playing) chest.sample(result, face, aspect, time, received)
+    if (tracked === 'active') chest.sample(result, face, aspect, time, received)
   },
   onHandStatus(value) {
     handStatus = value
@@ -130,6 +126,7 @@ const tracker = createSceneTracker({
   },
   onState(state, message) {
     if (state === 'loading') {
+      pointer.x = pointer.y = gaze.x = gaze.y = 0
       // Never finish a scripted or keyboard knock over a live gesture.
       cabala.reset()
       medalPoint = null
@@ -149,7 +146,7 @@ const tracker = createSceneTracker({
       headVelocity = null
       chest.reset()
     } else if (calibrating && handStatus === 'ready') chest.calibrate()
-    if (scene === 'mirror') showCamera()
+    showCamera()
   },
   onPose(value, heading) {
     const now = performance.now()
@@ -169,7 +166,6 @@ function canTap() {
   return stage.volume && !inCamera() && !faceLens()
 }
 function tapMedal() {
-  if (betoStudy?.playing) return
   lastMove = time
   pointer.x = pointer.y = 0
   cabala.tap(time)
@@ -238,7 +234,6 @@ function showHandCue(live, palms, body) {
 }
 
 function showCamera() {
-  betoStudy?.live?.show(tracked === 'active' && !betoStudy.playing)
   const control = $('camera-controls')
   if (!control) return
   const hasFocus = control.contains(document.activeElement)
@@ -250,10 +245,7 @@ function showCamera() {
           ? 'Acercate o alejate. Centrar fija tu distancia.'
           : 'Tu reflejo sigue tus gestos. Mirá de frente y tocá Centrar para recalibrar.'
       : detail ||
-        (faceLens() ? 'Probá los controles o activá la cámara.' : '') ||
-        (touch
-          ? 'Deslizá el dedo o activá la cámara para mover tu reflejo.'
-          : 'Mové el mouse o activá la cámara para controlar tu reflejo.')
+        (touch ? 'Deslizá el dedo para mover a Caruso.' : 'Mové el mouse para que Caruso te siga.')
   const camera = inCamera()
     ? action('camera', tracked === 'loading' ? 'Cancelar' : 'Apagar cámara', 'ghost', 'video')
     : action(
@@ -303,8 +295,7 @@ function syncTools() {
 
 function toggleSound() {
   sound = !sound
-  betoStudy.mute(!sound)
-  audio.setEnabled(sound && !frozen && !betoStudy.playing)
+  audio.setEnabled(sound && !frozen)
   if (sound && !frozen) audio.unlock()
   syncTools()
 }
@@ -322,8 +313,7 @@ function freeze(value) {
   if (value === frozen) return
   frozen = value
   showTongue = false
-  betoStudy.pause(value)
-  audio.setEnabled(sound && !value && !betoStudy.playing)
+  audio.setEnabled(sound && !value)
 }
 function showDialog(dialog) {
   if (!ready || frozen) return
@@ -362,8 +352,6 @@ function handle(id) {
     return
   }
   if (id === 'camera') {
-    betoStudy?.stop()
-    betoStudy?.releaseControls()
     if (inCamera()) tracker.stop()
     else tracker.start()
     return
@@ -372,7 +360,6 @@ function handle(id) {
     if (tracker.recenter()) {
       headVelocity = null
       check?.reset()
-      betoStudy?.releaseControls()
       hands.reset()
       posture.reset()
       if (calibrating) chest.calibrate()
@@ -411,30 +398,17 @@ const pose = {
   wide: 0,
 }
 let lastMove = -10
-function mirrorTarget(elapsed) {
-  if (faceLens()) return {}
-  if (stage.volume && !reduced && !inCamera()) {
-    if (lastMove < 0 && elapsed < silentDuration) {
-      cabala.play(elapsed, false)
-      return silentMirror(elapsed, true)
-    }
-    const reaction = cabala.pose(elapsed)
-    if (reaction) return reaction
-    const age = time - lastMove
-    return { ...pointerPose(gaze, pointer, age), steer: age < 3.8 ? 1 : 0 }
-  }
-  return {
-    x: gaze.x * 0.47,
-    y: gaze.y * 0.42,
-    yaw: gaze.x * (stage.volume ? 0.72 : 0.23),
-    pitch: gaze.y * (stage.volume ? 0.31 : 0.15),
-    roll: -gaze.x * 0.032,
-  }
+function mirrorTarget() {
+  if (inCamera()) return {}
+  const reaction = !faceLens() && !reduced && cabala.pose(time)
+  if (reaction) return reaction
+  const age = time - lastMove
+  return { ...pointerPose(gaze, pointer, age), steer: age < 3.8 ? 1 : 0 }
 }
 
 function follow(e) {
   if (frozen || !ready) return
-  if (faceLens() || betoStudy?.playing || e.target.closest('#cabala, #beto-study')) return
+  if (inCamera() || e.target.closest('button, dialog, #beto-study')) return
   if (canTap() && e.target === canvas) {
     // Keep the first spot active as the camera opens up. A double tap
     // should still land if the pendant has moved under the player's finger.
@@ -451,8 +425,11 @@ function follow(e) {
     }
   }
   if (e.target !== canvas && e.pointerType !== 'mouse') return
-  pointer.x = (2 * e.clientX) / screen.clientWidth - 1
-  pointer.y = (2 * e.clientY) / screen.clientHeight - 1
+  const x = (2 * e.clientX) / screen.clientWidth - 1
+  const y = (2 * e.clientY) / screen.clientHeight - 1
+  // Leave the most extreme diagonals for direct camera input.
+  pointer.x = Math.max(-1, Math.min(1, x))
+  pointer.y = Math.max(-1, Math.min(1, y)) * 0.58
   lastMove = time
 }
 
@@ -491,77 +468,54 @@ function frame(now) {
     return
   }
   time += delta
-  const elapsed = time
-  // Keep sampling an active camera so the mirror can pick up the current
-  // expression as soon as the silent rehearsal ends.
-  const rehearsal = betoStudy?.frame(time, pose)
+  // Separate where the coach is looking from camera movement. In a
+  // close-up only the eyes and head follow the pointer, not the lens.
   const look = cameraPose ?? pointer
-  const fade =
-    rehearsal || faceLens()
-      ? 0
-      : cameraPose
-        ? 1
-        : 1 - Math.min(1, Math.max(0, (time - lastMove - 2.5) / 1.3))
-  const follow = betoStudy?.paused ? 0 : 1 - Math.exp(-delta * 7)
-  gaze.x += (look.x * fade - gaze.x) * follow
-  gaze.y += (look.y * fade - gaze.y) * follow
-  const filmedCamera = cameraPose && !rehearsal && stage.hasHappy && canvas.dataset.happy !== 'off'
+  const fade = inCamera()
+    ? Number(!!cameraPose && !mirrorCloseUp)
+    : 1 - Math.min(1, Math.max(0, (time - lastMove - 2.5) / 1.3))
+  const smooth = 1 - Math.exp(-delta * 7)
+  gaze.x += (look.x * fade - gaze.x) * smooth
+  gaze.y += (look.y * fade - gaze.y) * smooth
+  const filmedCamera = cameraPose && stage.hasHappy && canvas.dataset.happy !== 'off'
   if (!filmedCamera) headVelocity = null
   const desiredPose = filmedCamera
     ? portraitCameraPose(cameraPose, profileYaw)
-    : (rehearsal ?? cameraPose ?? mirrorTarget(elapsed))
-  if (betoStudy?.measured) {
-    gaze.x = gaze.y = 0
-    for (const key in pose) pose[key] = rehearsal[key]
-  } else if (!betoStudy?.paused)
-    followPose(
-      pose,
-      showTongue && !rehearsal ? { ...desiredPose, tongueOut: 1 } : desiredPose,
-      delta,
-      !rehearsal && !!cameraPose,
-      filmedCamera ? (headVelocity ??= {}) : null,
-    )
-  const inspected = betoStudy?.inspect(time, pose, faceLens())
-
-  canvas.dataset.sweepPaused = String(betoStudy.paused)
-  const ritual = !rehearsal && !faceLens() && stage.volume && !inCamera()
-  if (ritual) cabala.advance(elapsed)
+    : (cameraPose ?? mirrorTarget())
+  followPose(
+    pose,
+    showTongue ? { ...desiredPose, tongueOut: 1 } : desiredPose,
+    delta,
+    !!cameraPose,
+    filmedCamera ? (headVelocity ??= {}) : null,
+  )
+  const ritual = canTap()
+  if (ritual) cabala.advance(time)
   const live =
-    !rehearsal && tracked === 'active' && wantsHands() && handStatus === 'ready'
-      ? chest.render(now / 1000)
-      : null
-  const palms = !rehearsal && wantsHands() && handStatus === 'ready' ? hands.render(now / 1000) : null
-  const movement = betoStudy?.movement
-  const body =
-    movement?.body ??
-    (!rehearsal && wantsBody() && bodyStatus === 'ready' ? posture.render(now / 1000) : null)
-  if (!rehearsal && tracked === 'active' && wantsHands()) showHandCue(live, palms, body)
-  const hand = movement?.hand ?? live?.hand ?? (ritual && !reduced ? cabala.hand(elapsed) : null)
+    tracked === 'active' && wantsHands() && handStatus === 'ready' ? chest.render(now / 1000) : null
+  const palms = wantsHands() && handStatus === 'ready' ? hands.render(now / 1000) : null
+  const body = wantsBody() && bodyStatus === 'ready' ? posture.render(now / 1000) : null
+  if (tracked === 'active' && wantsHands()) showHandCue(live, palms, body)
+  const hand = live?.hand ?? (ritual && !reduced ? cabala.hand(time) : null)
   screen.classList.toggle('touching-medal', !!palms || (!!hand && hand.lift > 0.08))
 
   stage.render({
-    scene,
-    t: rehearsal ? betoStudy.elapsed : time,
-    elapsed: reduced ? elapsed / 0.45 : elapsed,
-    gaze,
-    pose: inspected ?? pose,
-    medalAge: movement?.age ?? live?.age ?? (ritual ? cabala.age(elapsed) : Infinity),
+    t: time,
+    gaze: mirrorCloseUp ? undefined : gaze,
+    pose,
+    medalAge: live?.age ?? (ritual ? cabala.age(time) : Infinity),
     hand,
     palms,
     body,
     mirrorCloseUp,
-    mirrorRehearsal: !!rehearsal,
-    mirrorDiagonal: faceLens() && !rehearsal,
-    mirrorMeasured: betoStudy.measured,
-    mirrorPaused: betoStudy.paused,
-    tracked: !rehearsal && !!cameraPose,
+    tracked: !!cameraPose,
     reduced,
   })
   if (check && tracked === 'active') {
     const cue = $('motion-cue')
-    if (!faceLens() || rehearsal || !cue || now - latestFace > 150) check.pause()
+    if (!faceLens() || !cue || now - latestFace > 150) check.pause()
     else {
-      const line = check.observe(now, canvas.dataset, !inspected, latestFace, pose.mouthClose)
+      const line = check.observe(now, canvas.dataset, true, latestFace, pose.mouthClose)
       if (cue.textContent !== line) cue.textContent = line
     }
   }
@@ -569,56 +523,24 @@ function frame(now) {
 }
 async function init() {
   syncTools()
-  const [prepared, tracks] = await Promise.all([
-    createStage(canvas),
-    loadBetoEmotions(),
-    document.fonts.ready,
-  ])
+  const [prepared] = await Promise.all([createStage(canvas), document.fonts.ready])
   stage = prepared
   if (!stage.hasHappy) throw Error('Falló la carga del retrato.')
   screen.classList.add('funes-mirror', 'mirror-portrait')
-  screen.classList.toggle('compare', options.get('prueba') === 'nube')
-  const shot = options.get('plano')
-  const name = Object.hasOwn(emotions, shot) ? shot : 'divertido'
-  betoStudy = createBetoStudy(
+  addMirrorTools(
     screen,
-    stage,
-    () => time,
-    (playing) => {
-      audio.setEnabled(sound && !frozen && !playing)
-      if (!playing) return
-      cabala.reset()
-      refreshMedal()
-      medalPoint = null
-      pointer.x = pointer.y = 0
-      lastMove = time
+    canvas,
+    mirrorCloseUp,
+    (near) => {
+      mirrorCloseUp = near
+      screen.classList.toggle('mirror-portrait', near)
+      display()
     },
-    false,
-    null,
-    null,
-    {
-      sideStudy: true,
-      close: true,
-      emotion: name,
-      sweep: tracks[name],
-      performances: tracks,
-      compareCloud(enabled, inspect) {
-        canvas.dataset.skipCloud = String(!enabled)
-        canvas.dataset.cloudInspect = String(inspect)
-      },
-      changeShot(near) {
-        betoStudy?.releaseControls()
-        mirrorCloseUp = near
-        screen.classList.toggle('mirror-portrait', near)
-        display()
-      },
-    },
+    options.get('prueba') === 'nube',
   )
   $('stamp').innerHTML = icon('pin') + '<b>El Galpón</b><i></i>' + icon('clock') + '<time>20:55</time>'
   ready = true
   display()
-  const frameNumber = options.get('cuadro')
-  if (shot) betoStudy.closeup(shot, /^\d+$/.test(frameNumber) ? Number(frameNumber) : undefined)
   last = performance.now()
   frame(last)
   $('loader').classList.add('done')

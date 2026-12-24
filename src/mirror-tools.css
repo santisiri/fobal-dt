@@ -1,0 +1,129 @@
+#game:not([data-scene='mirror']) .mirror-tools,
+#game:has(#hud[inert]) .mirror-tools {
+  display: none;
+}
+#beto-study.mirror-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 auto 0 22px;
+  padding: 3px;
+  border: 1px solid #ffffff42;
+  border-radius: 24px;
+  background: #080f19dc;
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+  font:
+    600 14px/1 Barlow,
+    sans-serif;
+}
+#beto-study.mirror-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  height: 36px;
+  padding: 0 13px;
+  white-space: nowrap;
+}
+.mirror-tools #beto-shot::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  margin-right: 7px;
+  background:
+    linear-gradient(currentColor 0 0) center / 9px 1.6px no-repeat,
+    radial-gradient(circle closest-side, transparent 7px, currentColor 7.4px 8.6px, transparent 9px);
+  color: var(--gold);
+}
+.mirror-tools #beto-shot[aria-pressed='false']::before {
+  background:
+    linear-gradient(currentColor 0 0) center / 1.6px 9px no-repeat,
+    linear-gradient(currentColor 0 0) center / 9px 1.6px no-repeat,
+    radial-gradient(circle closest-side, transparent 7px, currentColor 7.4px 8.6px, transparent 9px);
+}
+.mirror-tools button:hover {
+  background-color: #ffffff1c;
+}
+.mirror-tools [data-beto][aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+#game.mirror-portrait:has(.mirror-tools) #hint {
+  margin: 0;
+  font-size: 15px;
+  min-height: 0;
+  text-shadow: 0 1px 5px #000;
+}
+#game.mirror-portrait:has(.mirror-tools) #camera-controls .actions {
+  gap: 9px;
+  margin-top: 12px;
+}
+@media (max-width: 980px), (max-aspect-ratio: 6/5) {
+  #game.mirror-portrait:has(.mirror-tools) #camera-controls .action {
+    padding: 0 12px;
+    gap: 6px;
+    min-height: 45px;
+    font-size: 16px;
+  }
+  #game.mirror-portrait:has(.mirror-tools) #camera-controls .actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+}
+@media (max-width: 940px) {
+  #beto-study.mirror-tools:has([data-beto]) button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 810px) {
+  #game.mirror-portrait:has(.mirror-tools) #camera-controls .action svg {
+    display: none;
+  }
+  #beto-study.mirror-tools [data-beto] {
+    display: none;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #game.mirror-portrait:has(.mirror-tools) #camera-controls .action {
+    font-size: clamp(13px, 3.65vw, 16px);
+    flex: 1;
+    padding: 0 6px;
+  }
+  #game.mirror-portrait:has(.mirror-tools) #hint {
+    font-size: 13px;
+    line-height: 16px;
+  }
+}
+@media (max-width: 620px) {
+  #beto-study.mirror-tools {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    margin: 0;
+  }
+  #game[data-scene='mirror']:has(.mirror-tools) #stamp {
+    display: none;
+  }
+  #game[data-scene='mirror']:has(.mirror-tools) #archive {
+    left: auto;
+    right: var(--edge);
+    top: calc(var(--top) + 47px);
+  }
+  #game:has(.mirror-tools) #archive > span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #game[data-scene='mirror']:has(.mirror-tools) .brand {
+    font-size: 27px;
+  }
+  #game[data-scene='mirror']:has(.mirror-tools) .tools {
+    gap: 5px;
+  }
+  #game[data-scene='mirror']:has(.mirror-tools) .round {
+    width: 33px;
+  }
+}

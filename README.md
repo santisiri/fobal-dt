@@ -7,7 +7,7 @@ Atlético Sur juega la final por el ascenso. Antes de la charla, el técnico se 
 ## Cómo jugar
 
 - Activá la cámara, mirá de frente y usá **Centrar** para recalibrar. Girá, sonreí o acercate.
-- Sin cámara, mové los controles de giro, mentón, boca y sonrisa. **Divertido** reproduce una actuación de ocho segundos y te deja elegir otras emociones.
+- Sin cámara, mové el mouse o deslizá el dedo sobre el espejo. Caruso sigue el movimiento con la mirada y la cabeza. Cuando te quedás quieto, vuelve al centro.
 - **Alejar** muestra el cuerpo. Con la cámara activa, mostrá las manos y tocate el pecho dos veces para repetir la cábala de la medallita.
 - Con el teclado, usá C para la cámara, R para centrar, T para la cábala en plano medio sin cámara, F para pantalla completa y Esc para pausar.
 
@@ -25,6 +25,6 @@ La cabeza combina gaussianas, una secuencia sintética de HappyWan y seguimiento
 
 ## Créditos
 
-Recreación ficticia de Ricardo Caruso Lombardi con imágenes y voces generadas con IA. Las actuaciones y la historia de Atlético Sur son ficticias. El proyecto no está afiliado al entrenador ni cuenta con su aval.
+Recreación ficticia de Ricardo Caruso Lombardi con imágenes generadas con IA. La historia de Atlético Sur es ficticia. El proyecto no está afiliado al entrenador ni cuenta con su aval.
 
 Los avisos de terceros acompañan al sitio en [licencias](public/licencias.txt), [GNM](public/gnm-LICENSE.txt), [GLR y ONNX Runtime](public/glr/), [MediaPipe](public/mediapipe/) y [fflate](public/fflate-LICENSE.txt).
